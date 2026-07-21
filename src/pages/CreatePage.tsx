@@ -40,14 +40,6 @@ export type OutputMode =
 
 export type Tone = 'Default' | 'Professional' | 'Casual' | 'Bold' | 'Friendly' | 'Witty'
 
-const MULTI_PACK_SECTION_TITLES: OutputMode[] = [
-  'X Post',
-  'LinkedIn Post',
-  'Facebook Post',
-  'Reddit Post',
-  'Quora Answer',
-]
-
 type OutputCard = {
   title: string
   text: string
@@ -114,46 +106,6 @@ function parsePlatformOptions(raw: string, platformHint?: OutputMode | null): Ou
       const title = base === 'Option' ? `Option ${n}` : `${base} Option ${n}`
       return { ...c, title }
     })
-}
-
-function parseMultiPlatformPack(raw: string): OutputCard[] {
-  const text = raw.replace(/\r/g, '')
-  const re = /^\s*\[(X Post|LinkedIn Post|Facebook Post|Reddit Post|Quora Answer)\]\s*$/gm
-
-  const hits: { title: string; index: number; end: number }[] = []
-  let m: RegExpExecArray | null
-  while ((m = re.exec(text))) {
-    hits.push({ title: m[1], index: m.index, end: re.lastIndex })
-  }
-  if (!hits.length) {
-    const trimmed = raw.trim()
-    return trimmed ? [{ title: 'Output', text: trimmed }] : []
-  }
-
-  const cards: OutputCard[] = []
-  for (let i = 0; i < hits.length; i++) {
-    const cur = hits[i]
-    const next = hits[i + 1]
-    const slice = text.slice(cur.end, next ? next.index : text.length).trim()
-    if (!slice) continue
-    cards.push({ title: cur.title, text: slice })
-  }
-
-  const ordered: OutputCard[] = []
-  for (const t of MULTI_PACK_SECTION_TITLES) {
-    const found = cards.find((c) => c.title === t)
-    if (found) ordered.push(found)
-  }
-  for (const c of cards) {
-    if (!ordered.some((o) => o.title === c.title)) ordered.push(c)
-  }
-
-  const expanded: OutputCard[] = []
-  for (const c of ordered) {
-    expanded.push(...parsePlatformOptions(c.text, c.title as OutputMode))
-  }
-
-  return expanded
 }
 
 export default function CreatePage({

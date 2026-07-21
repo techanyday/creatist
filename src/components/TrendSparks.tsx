@@ -218,7 +218,7 @@ export default function TrendSparks({
                 <div className="text-xs text-muted-foreground">Use this topic or paste your own content instead.</div>
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" size="sm" onClick={() => onUseTopic(it.spark)}>
-                    Use this
+                    Repurpose
                   </Button>
                   <Button
                     type="button"
